@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlateShift • Dispatch</title>
+<style>
+body{background:#f6f5ed;color:#103b32;font:17px system-ui;margin:auto;max-width:1000px;padding:4vw}header,article,section{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{border-bottom:1px solid #adc0b5;padding-bottom:22px}strong{font-size:25px;letter-spacing:-1px}i{background:#c6ed79;padding:8px 14px;border-radius:30px;font:600 14px system-ui}h1{font:normal clamp(46px,7vw,84px) Georgia;letter-spacing:-.05em;margin:50px 0 8px}div{flex:1;background:#12483c;color:white;border-radius:20px;padding:24px;min-width:155px}b{display:block;font-size:42px;color:#d0fc85}progress{width:100%;accent-color:#c6ed79}section{margin:32px 0 44px}article{padding:20px;background:white;border-radius:14px;margin-bottom:10px}small{color:#52665b}p{line-height:1.55}h2{letter-spacing:-1px}
+</style><header><strong>◒ PlateShift</strong><i id="statusLine">Connecting</i></header><h1>Room for more.</h1>Simulated pantry network · Available portions by pickup time
+<section></section><h2>Pickup manifest</h2><main></main>
+<p>Try calling with “I have 38 bread rolls and 30 minutes.”<br>Change the count to 26, then say “confirm.”</p><small>Demo only · Reservations expire after five minutes. No food is dispatched.</small>
+<script>
+async function refresh(){
+try{
+const {sites,rows}=await (await fetch('/board')).json()
+document.querySelector('section').innerHTML=sites.map(([name,cap,eta])=>{
+const free=cap-rows.reduce((sum,r)=>sum+(r.stops.find(s=>s.name===name)?.qty||0),0)
+return '<div>'+name+' · '+eta+' min<b>'+free+' / '+cap+'</b><progress max="'+cap+'" value="'+free+'"></progress></div>'
+}).join('')
+document.querySelector('main').innerHTML=rows.map(r=>'<article><strong>#'+r.code+'</strong>'+r.item+' · '+r.stops.map(s=>s.name+' × '+s.qty).join(' + ')+'<small>'+r.left+' unclaimed · '+Math.ceil((r.expires-Date.now())/1000)+'s left</small></article>').join('')||'<article>Waiting for a confirmed call</article>'
+statusLine.textContent='● Live board'
+}catch{statusLine.textContent='Disconnected · retrying'}
+}
+refresh();setInterval(refresh,2000)
+</script></html>
